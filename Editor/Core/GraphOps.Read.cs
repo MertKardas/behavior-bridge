@@ -49,7 +49,7 @@ namespace Sharkadius.BehaviorBridge
                     name = i.Name,
                     type = i.Type.FullName,
                     category = i.Category,
-                    description = i.Description,
+                    description = string.IsNullOrEmpty(i.Description) ? i.Story : i.Description, // custom nodes often only have a story
                     fields = i.Variables.Select(v => new FieldDto { name = v.Name, type = UnwrapType(v.Type.Type)?.FullName }).ToList(),
                 })
                 .ToList();

@@ -35,7 +35,7 @@ namespace Sharkadius.BehaviorBridge
                         ? new Vector2(RightOfChildren(parentPort), parent.Position.y + k_RowHeight)
                         : new Vector2(g.Nodes.Min(n => n.Position.x), g.Nodes.Max(n => n.Position.y) + k_RowHeight);
                     var node = g.CreateNode(info.ModelType.Type, position, parentPort, new object[] { info })
-                        ?? throw new BridgeException($"Node oluşturulamadı: {info.Type.FullName}");
+                        ?? throw new BridgeException($"The node could not be created: {info.Type.FullName}");
                     newId = node.ID.ToString();
                 });
 
@@ -63,7 +63,7 @@ namespace Sharkadius.BehaviorBridge
                 {
                     (from, to) = FindEdgePorts(g, fromId, toId, fromPort, toPort);
                     if (Reaches(to.NodeModel, from.NodeModel))
-                        throw new BridgeException($"{toId} zaten {fromId}'nin atası; bu bağlantı döngü oluşturur.");
+                        throw new BridgeException($"{toId} is already an ancestor of {fromId}; this connection would make a cycle.");
                 },
                 g =>
                 {
@@ -88,7 +88,7 @@ namespace Sharkadius.BehaviorBridge
                 g =>
                 {
                     (from, to) = FindEdgePorts(g, fromId, toId, fromPort, toPort);
-                    if (!from.Connections.Contains(to)) throw new BridgeException($"{fromId} ile {toId} bağlı değil.");
+                    if (!from.Connections.Contains(to)) throw new BridgeException($"{fromId} and {toId} are not connected.");
                 },
                 g => g.DeleteEdge(from, to));
         }
@@ -102,23 +102,23 @@ namespace Sharkadius.BehaviorBridge
             var all = infos.ToList();
             var byName = all.Where(i => string.Equals(name(i), type, StringComparison.OrdinalIgnoreCase)).ToList();
             if (byName.Count > 1)
-                throw new BridgeException($"Belirsiz {kind} tipi '{type}': {string.Join(", ", byName.Select(i => typeOf(i).FullName))}; tam tip adını kullan.");
+                throw new BridgeException($"Ambiguous {kind} type '{type}': {string.Join(", ", byName.Select(i => typeOf(i).FullName))}; use the full type name.");
             if (byName.Count == 1) return byName[0];
             var byType = all.FirstOrDefault(i => typeOf(i).FullName == type);
             return byType != null
                 ? byType
-                : throw new BridgeException($"Bilinmeyen {kind} tipi '{type}'. Geçerli adlar için: unity command behavior {listCommand}");
+                : throw new BridgeException($"Unknown {kind} type '{type}'. For valid names: unity command behavior {listCommand}");
         }
 
         internal static NodeModel FindNode(GraphAsset graph, string nodeId) =>
             graph.Nodes.FirstOrDefault(n => n.ID.ToString() == nodeId)
-            ?? throw new BridgeException($"Node bulunamadı: {nodeId}");
+            ?? throw new BridgeException($"Node not found: {nodeId}");
 
         static PortModel FindPort(NodeModel node, string portName, bool input) =>
             node.AllPortModels.FirstOrDefault(p => p.Name == portName && p.IsInputPort == input)
             ?? throw new BridgeException(
-                $"Node {node.ID} üzerinde '{portName}' adlı {(input ? "giriş" : "çıkış")} portu yok. Portlar: " +
-                string.Join(", ", node.AllPortModels.Select(p => $"{p.Name} ({(p.IsInputPort ? "giriş" : "çıkış")})")));
+                $"Node {node.ID} has no {(input ? "input" : "output")} port '{portName}'. Ports: " +
+                string.Join(", ", node.AllPortModels.Select(p => $"{p.Name} ({(p.IsInputPort ? "input" : "output")})")));
 
         static bool Reaches(NodeModel start, NodeModel target)
         {
@@ -136,10 +136,10 @@ namespace Sharkadius.BehaviorBridge
 
         static (PortModel from, PortModel to) FindEdgePorts(GraphAsset g, string fromId, string toId, string fromPort, string toPort)
         {
-            if (fromId == toId) throw new BridgeException("Bir node kendisine bağlanamaz.");
+            if (fromId == toId) throw new BridgeException("A node cannot be connected to itself.");
             var from = FindPort(FindNode(g, fromId), fromPort, input: false);
             var to = FindPort(FindNode(g, toId), toPort, input: true);
-            if (from.IsFloating || to.IsFloating) throw new BridgeException("Floating port'lara doğrudan bağlanılamaz.");
+            if (from.IsFloating || to.IsFloating) throw new BridgeException("Floating ports cannot be connected directly.");
             return (from, to);
         }
     }

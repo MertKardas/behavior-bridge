@@ -31,7 +31,7 @@ namespace Sharkadius.BehaviorBridge
                 g =>
                 {
                     node = FindConditionalNode(g, nodeId);
-                    info = ResolveType(ConditionInfos(), i => i.Name, i => i.Type, type, "koşul", "list_condition_types");
+                    info = ResolveType(ConditionInfos(), i => i.Name, i => i.Type, type, "condition", "list_condition_types");
                 },
                 g =>
                 {
@@ -68,14 +68,14 @@ namespace Sharkadius.BehaviorBridge
         static BehaviorGraphNodeModel FindConditionalNode(GraphAsset graph, string nodeId) =>
             FindNode(graph, nodeId) is BehaviorGraphNodeModel node and IConditionalNodeModel
                 ? node
-                : throw new BridgeException($"Node {nodeId} koşul almıyor. Koşul alan node'lar: Conditional Guard, Conditional Branch, Abort/Restart, Repeat While.");
+                : throw new BridgeException($"Node {nodeId} takes no conditions. Nodes that do: Conditional Guard, Conditional Branch, Abort/Restart, Repeat While.");
 
         internal static ConditionModel FindCondition(GraphAsset graph, string nodeId, int index)
         {
             var conditions = ((IConditionalNodeModel)FindConditionalNode(graph, nodeId)).ConditionModels;
             return index >= 0 && index < conditions.Count
                 ? conditions[index]
-                : throw new BridgeException($"Node {nodeId} üzerinde {index} numaralı koşul yok; {conditions.Count} koşul var (0'dan sayılır).");
+                : throw new BridgeException($"Node {nodeId} has no condition {index}; it has {conditions.Count} (counted from 0).");
         }
 
         static ComparisonAttribute FindComparison(ConditionModel condition, Func<ComparisonAttribute, bool> match) =>
@@ -89,8 +89,8 @@ namespace Sharkadius.BehaviorBridge
             var comparison = FindComparison(condition, a => a.ComparisonValue == field);
             var compared = comparison == null ? null : condition.Fields.FirstOrDefault(f => f.FieldName == comparison.Variable)?.LinkedVariable;
             return compared?.Type ?? throw new BridgeException(comparison == null
-                ? $"{field} alanı her tipi alır; sabit değer yazılamaz, --variable ile bağla."
-                : $"{field} alanının tipi {comparison.Variable} alanına bağlı değişkenden gelir; önce {comparison.Variable} alanına --variable ile bir değişken bağla.");
+                ? $"{field} takes any type, so it cannot hold a literal; link a variable with --variable."
+                : $"{field} takes the type of the variable linked to {comparison.Variable}; link a variable to {comparison.Variable} first (--variable).");
         }
 
         static void SetConditionField(ConditionModel condition, string field, Type type, VariableModel variable, object value)

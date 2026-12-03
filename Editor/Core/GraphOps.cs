@@ -9,8 +9,9 @@ namespace Sharkadius.BehaviorBridge
     {
         internal static BehaviorAuthoringGraph Load(string assetPath)
         {
-            var graph = string.IsNullOrEmpty(assetPath) ? null : AssetDatabase.LoadAssetAtPath<BehaviorAuthoringGraph>(assetPath);
-            if (graph == null) throw new BridgeException($"Behavior graph bulunamadı: {assetPath}");
+            if (string.IsNullOrEmpty(assetPath)) throw new BridgeException("--path is required: the graph's asset path, e.g. Assets/AI/Enemy.asset.");
+            var graph = AssetDatabase.LoadAssetAtPath<BehaviorAuthoringGraph>(assetPath);
+            if (graph == null) throw new BridgeException($"Behavior graph not found: {assetPath}");
             return graph;
         }
 
@@ -19,11 +20,11 @@ namespace Sharkadius.BehaviorBridge
             Action<BehaviorAuthoringGraph> validate, Action<BehaviorAuthoringGraph> mutate)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
-                throw new BridgeException("Play Mode'da graph düzenlenemez.");
+                throw new BridgeException("Graphs cannot be edited in Play Mode.");
 
             var graph = Load(assetPath);
             if (graph.HasOutstandingChanges)
-                throw new BridgeException("Graph'ta kaydedilmemiş değişiklik var; önce Behavior penceresinde kaydet ya da geri al.");
+                throw new BridgeException("The graph has unsaved changes; save or discard them in the Behavior window first.");
 
             validate?.Invoke(graph);
 

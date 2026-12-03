@@ -13,6 +13,6 @@ namespace Sharkadius.BehaviorBridge
         public static string VersionWarning =>
             InstalledBehaviorVersion == TestedBehaviorVersion
                 ? null
-                : $"com.unity.behavior {InstalledBehaviorVersion} kurulu; Behavior Bridge {TestedBehaviorVersion} ile test edildi.";
+                : $"com.unity.behavior {InstalledBehaviorVersion} is installed; Behavior Bridge was tested with {TestedBehaviorVersion}.";
     }
 }

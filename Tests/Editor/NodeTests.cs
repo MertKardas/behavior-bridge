@@ -116,7 +116,7 @@ namespace Sharkadius.BehaviorBridge.Tests
 
             var e = Assert.Throws<BridgeException>(() => GraphOps.Connect(m_Path, b.id, a.id));
 
-            StringAssert.Contains("döngü", e.Message);
+            StringAssert.Contains("cycle", e.Message);
             Assert.IsFalse(Links(Node(b.id), Node(a.id)));
         }
 

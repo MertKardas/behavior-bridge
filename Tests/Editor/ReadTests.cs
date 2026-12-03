@@ -30,6 +30,13 @@ namespace Sharkadius.BehaviorBridge.Tests
         }
 
         [Test]
+        public void ReadGraph_NoPath_SaysPathIsRequired()
+        {
+            var e = Assert.Throws<BridgeException>(() => GraphOps.ReadGraph(""));
+            StringAssert.Contains("--path", e.Message);
+        }
+
+        [Test]
         public void ListGraphs_ContainsTestGraph()
         {
             CollectionAssert.Contains(GraphOps.ListGraphs(), m_Path);
@@ -54,8 +61,9 @@ namespace Sharkadius.BehaviorBridge.Tests
         public void ReadGraph_RuntimeGraph_ResolvesToBehaviorGraphSubAsset()
         {
             var runtime = GraphOps.ReadGraph(m_Path).runtimeGraph;
+            // fileId is signed, as in the asset YAML; GlobalObjectId spells it unsigned.
 
-            Assert.IsTrue(GlobalObjectId.TryParse($"GlobalObjectId_V1-3-{runtime.guid}-{runtime.fileId}-0", out var id));
+            Assert.IsTrue(GlobalObjectId.TryParse($"GlobalObjectId_V1-3-{runtime.guid}-{unchecked((ulong)runtime.fileId)}-0", out var id));
             Assert.IsInstanceOf<BehaviorGraph>(GlobalObjectId.GlobalObjectIdentifierToObjectSlow(id));
         }
 

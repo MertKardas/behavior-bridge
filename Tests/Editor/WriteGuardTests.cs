@@ -19,7 +19,7 @@ namespace Sharkadius.BehaviorBridge.Tests
 
             var e = Assert.Throws<BridgeException>(() => GraphOps.Write(m_Path, "test", null, _ => mutated = true));
 
-            StringAssert.Contains("kaydedilmemiş", e.Message);
+            StringAssert.Contains("unsaved", e.Message);
             Assert.IsFalse(mutated);
         }
 

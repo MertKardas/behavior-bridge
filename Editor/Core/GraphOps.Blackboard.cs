@@ -28,9 +28,9 @@ namespace Sharkadius.BehaviorBridge
             Write(path, $"Add variable {name}",
                 g =>
                 {
-                    if (string.IsNullOrWhiteSpace(name)) throw new BridgeException("Değişken adı boş olamaz.");
+                    if (string.IsNullOrWhiteSpace(name)) throw new BridgeException("The variable name cannot be empty.");
                     if (g.Blackboard.Variables.Any(v => string.Equals(v.Name, name, StringComparison.OrdinalIgnoreCase)))
-                        throw new BridgeException($"Bu adda değişken zaten var: {name}");
+                        throw new BridgeException($"A variable with this name already exists: {name}");
                     valueType = ResolveValueType(type);
                     parsed = value == null ? null : ParseValue(valueType, value);
                 },
@@ -57,14 +57,14 @@ namespace Sharkadius.BehaviorBridge
                 {
                     variable = FindVariable(g, variableId);
                     if (variable.ID == BehaviorGraph.k_GraphSelfOwnerID)
-                        throw new BridgeException($"Graph sahibi değişkeni ({variable.Name}) silinemez.");
+                        throw new BridgeException($"The graph owner variable ({variable.Name}) cannot be removed.");
                     var users = g.Nodes.OfType<BehaviorGraphNodeModel>()
                         .Where(n => n.Fields.Any(f => f.LinkedVariable?.ID == variable.ID)
                             || n is IConditionalNodeModel c && c.ConditionModels.Any(m => m.Fields.Any(f => f.LinkedVariable?.ID == variable.ID)))
                         .Select(n => n.ID.ToString())
                         .ToList();
                     if (users.Count > 0)
-                        throw new BridgeException($"Değişken {variable.Name} şu node'larda kullanılıyor: {string.Join(", ", users)}");
+                        throw new BridgeException($"Variable {variable.Name} is used by these nodes: {string.Join(", ", users)}");
                 },
                 g =>
                 {
@@ -77,7 +77,7 @@ namespace Sharkadius.BehaviorBridge
 
         internal static VariableModel FindVariable(GraphAsset graph, string variableId) =>
             graph.Blackboard.Variables.FirstOrDefault(v => v.ID.ToString() == variableId)
-            ?? throw new BridgeException($"Blackboard değişkeni bulunamadı: {variableId}");
+            ?? throw new BridgeException($"Blackboard variable not found: {variableId}");
 
         static Type ResolveValueType(string type)
         {
@@ -85,7 +85,7 @@ namespace Sharkadius.BehaviorBridge
             var match = k_ValueTypes.Values.FirstOrDefault(t => t.FullName == type)
                 ?? TypeCache.GetTypesDerivedFrom<Enum>().FirstOrDefault(t => t.FullName == type);
             return match ?? throw new BridgeException(
-                $"Desteklenmeyen değişken tipi '{type}'. Desteklenenler: {string.Join(", ", k_ValueTypes.Keys)} ve enum'ların tam adı.");
+                $"Unsupported variable type '{type}'. Supported: {string.Join(", ", k_ValueTypes.Keys)} and an enum's full type name.");
         }
 
         /// <summary>Parses CLI text into a value of type t. Object references are asset paths (graphs cannot hold scene objects).</summary>
@@ -115,9 +115,9 @@ namespace Sharkadius.BehaviorBridge
             }
             catch (Exception e) when (e is FormatException or InvalidCastException or OverflowException or ArgumentException)
             {
-                throw new BridgeException($"'{s}' {t.Name} tipine çevrilemedi.");
+                throw new BridgeException($"'{s}' cannot be converted to {t.Name}.");
             }
-            throw new BridgeException($"{t.FullName} tipine değer yazılamıyor.");
+            throw new BridgeException($"Values of type {t.FullName} cannot be written.");
         }
     }
 }

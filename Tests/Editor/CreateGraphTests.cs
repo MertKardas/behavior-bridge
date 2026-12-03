@@ -24,7 +24,7 @@ namespace Sharkadius.BehaviorBridge.Tests
         {
             var path = TestGraphs.Create("Existing");
             var e = Assert.Throws<BridgeException>(() => GraphOps.CreateGraph(path));
-            StringAssert.Contains("zaten var", e.Message);
+            StringAssert.Contains("already exists", e.Message);
         }
 
         [Test]

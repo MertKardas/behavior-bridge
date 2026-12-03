@@ -24,15 +24,15 @@ namespace Sharkadius.BehaviorBridge
                 g =>
                 {
                     if ((value == null) == (variableId == null))
-                        throw new BridgeException("--value ya da --variable'dan tam olarak biri verilmeli.");
+                        throw new BridgeException("Give exactly one of --value and --variable.");
                     if (condition is { } index) conditionModel = FindCondition(g, nodeId, index);
-                    else node = FindNode(g, nodeId) as BehaviorGraphNodeModel ?? throw new BridgeException($"Node {nodeId} alan taşımıyor.");
+                    else node = FindNode(g, nodeId) as BehaviorGraphNodeModel ?? throw new BridgeException($"Node {nodeId} has no fields.");
 
                     var fields = (conditionModel != null
                         ? NodeRegistry.GetConditionInfoFromTypeID(conditionModel.ConditionTypeID)?.Variables
                         : NodeRegistry.GetInfoFromTypeID(node.NodeTypeID)?.Variables) ?? new();
                     var info = fields.FirstOrDefault(v => v.Name == field)
-                        ?? throw new BridgeException($"Alan bulunamadı: {field}. Alanlar: {string.Join(", ", fields.Select(v => v.Name))}");
+                        ?? throw new BridgeException($"Field not found: {field}. Fields: {string.Join(", ", fields.Select(v => v.Name))}");
                     fieldType = UnwrapType(info.Type.Type);
                     var anyType = fieldType == typeof(BlackboardVariable);
                     if (value != null)
@@ -44,7 +44,7 @@ namespace Sharkadius.BehaviorBridge
                     variable = FindVariable(g, variableId);
                     if (anyType) fieldType = variable.Type;
                     else if (!fieldType.IsAssignableFrom(variable.Type))
-                        throw new BridgeException($"Değişken {variable.Name} ({variable.Type.Name}) {field} alanına ({fieldType.Name}) bağlanamaz.");
+                        throw new BridgeException($"Variable {variable.Name} ({variable.Type.Name}) cannot be linked to field {field} ({fieldType.Name}).");
                 },
                 g =>
                 {
