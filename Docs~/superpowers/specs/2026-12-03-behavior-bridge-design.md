@@ -18,7 +18,7 @@ Kapsam dışı: oyun çalışırken LLM'e soru soran node'lar (runtime AI).
 | GitHub reposu | `MertKardas/behavior-bridge` |
 | Yerel klasör | `D:\Unity Projects\behavior-bridge` |
 | UPM paketi | `com.sharkadius.behavior-bridge` (görünen ad: Behavior Bridge) |
-| Claude Code plugin'i | aynı repoda; `mert` marketplace'ine girdi olarak eklenir |
+| Claude Code plugin'i | `behavior-bridge`, aynı repoda; `sharkadius` marketplace'inde listelenir (repo `MertKardas/skills`), kurulum `behavior-bridge@sharkadius` |
 | Lisans | MIT |
 
 Repo kökü = paket kökü. Geliştirici dokümanları `Docs~/` altında (Unity `~` ile biten

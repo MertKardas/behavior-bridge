@@ -26,9 +26,10 @@ Behavior Bridge calls Behavior's internal authoring API. Another Behavior versio
    ```json
    "com.sharkadius.behavior-bridge": "https://github.com/MertKardas/behavior-bridge.git"
    ```
-4. For Claude Code, install the skill that teaches the workflow:
+4. For Claude Code, add the Sharkadius marketplace once, then install the plugin with the skill that teaches the workflow:
    ```
-   /plugin install mert-behavior-bridge --marketplace MertKardas/skills
+   /plugin marketplace add MertKardas/skills
+   /plugin install behavior-bridge@sharkadius
    ```
 5. Open the project, then check: `unity command behavior status`.
 
