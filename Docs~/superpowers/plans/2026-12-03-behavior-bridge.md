@@ -20,7 +20,7 @@
 - Repo kökü = paket kökü; Unity'nin içe aktarmaması gereken her şey `~` ile biten klasörde (`Docs~`, `Skills~`).
 - Unity'nin ürettiği `.meta` dosyaları commit'lenir (git URL ile kurulan paket değiştirilemez; meta'sız dosya yok sayılır).
 - Host proje: `D:\Unity Projects\Sharkadula-2D-TopDown`, branch `feat/behavior-bridge-host`. Paket orada `"com.sharkadius.behavior-bridge": "file:../../behavior-bridge"` ile ve `"testables": ["com.sharkadius.behavior-bridge"]` ile durur.
-- Test komutu (host projede, editör açık): `unity command test run --mode editor --filter-type assembly --filter Sharkadius.BehaviorBridge.Tests` — Task 1'de gerçek bayraklar `unity command test run --help` ile doğrulanır ve bu satır güncellenir.
+- Test komutu (host projede, editör açık): `unity command test run --mode editor --filter-type Assembly --filter Unity.Behavior.Tests.EditMode` — test assembly'si Behavior'ın friend adını taşır (ledger, Task 1 ruling).
 - Testlerin oluşturduğu asset'ler `Assets/BehaviorBridgeTests_Temp/` altında, `TearDown`'da klasörle birlikte silinir.
 
 ## Review Focus

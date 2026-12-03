@@ -1,0 +1,16 @@
+{
+    "name": "Unity.Behavior.Tests.EditMode",
+    "rootNamespace": "Sharkadius.BehaviorBridge.Tests",
+    "references": [
+        "Unity.Behavior",
+        "Unity.Behavior.GraphFramework",
+        "Unity.Behavior.Authoring",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": ["Editor"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

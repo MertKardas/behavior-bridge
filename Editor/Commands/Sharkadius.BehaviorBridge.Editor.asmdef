@@ -1,0 +1,11 @@
+{
+    "name": "Sharkadius.BehaviorBridge.Editor",
+    "rootNamespace": "Sharkadius.BehaviorBridge",
+    "references": [
+        "Unity.Behavior.Authoring",
+        "Unity.Pipeline.Attributes",
+        "Unity.Pipeline.Editor"
+    ],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}
