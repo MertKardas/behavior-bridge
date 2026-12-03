@@ -3,6 +3,7 @@
     "rootNamespace": "Sharkadius.BehaviorBridge.Tests",
     "references": [
         "Unity.Behavior",
+        "Unity.Behavior.SerializableGUID",
         "Unity.Behavior.GraphFramework",
         "Unity.Behavior.Authoring",
         "UnityEngine.TestRunner",

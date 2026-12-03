@@ -79,5 +79,19 @@ namespace Sharkadius.BehaviorBridge
             [CliArg("from-port", "Kaynak çıkış portu")] string fromPort = "OutputPort",
             [CliArg("to-port", "Hedef giriş portu")] string toPort = "InputPort") =>
             Run(cmd, () => { GraphOps.Disconnect(path, from, to, fromPort, toPort); return GraphOps.ReadGraph(path); });
+
+        [CliGroupCommand(Group, "Blackboard değişkeni ekle. Tipler: int, float, bool, string, Vector2, Vector3, GameObject, Transform ya da bir enum'un tam adı.", Effect = CommandEffect.Additive)]
+        static ExitCode AddVariable(CommandContext cmd,
+            [CliArg("path", "Graph asset yolu")] string path,
+            [CliArg("name", "Değişken adı")] string name,
+            [CliArg("type", "Değişken tipi")] string type,
+            [CliArg("value", "Başlangıç değeri; vektörler \"x,y[,z]\", nesneler asset yolu")] string value = null) =>
+            Run(cmd, () => GraphOps.AddVariable(path, name, type, value));
+
+        [CliGroupCommand(Group, "Blackboard değişkenini sil (bir alana bağlıysa reddedilir).", Effect = CommandEffect.Destructive)]
+        static ExitCode RemoveVariable(CommandContext cmd,
+            [CliArg("path", "Graph asset yolu")] string path,
+            [CliArg("variable", "Değişkenin id'si")] string variable) =>
+            Run(cmd, () => { GraphOps.RemoveVariable(path, variable); return GraphOps.ReadBlackboard(path); });
     }
 }
