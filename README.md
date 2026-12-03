@@ -42,13 +42,15 @@ All run against the open Editor: `unity command behavior <command> [--flags]`. A
 | `status` | | Tested and installed Behavior versions |
 | `list_graphs` | | Asset paths of all Behavior graphs |
 | `list_node_types` | | Node types you can add, custom nodes included, with their fields |
-| `read_graph` | `--path` | Nodes (ids, types, field values, connections) and Blackboard |
+| `list_condition_types` | | Condition types for conditional nodes, with their fields |
+| `read_graph` | `--path` | Nodes (ids, types, field values, connections, conditions), Blackboard, and the runtime graph reference to assign to a `BehaviorGraphAgent` |
 | `read_blackboard` | `--path` | Blackboard variables |
 | `create_graph` | `--path` | New graph with an `On Start` node and a `Self` variable |
-| `add_node` | `--path --type [--parent]` | Adds a node, optionally under a parent |
+| `add_node` | `--path --type [--parent]` | Adds a node, optionally under a parent (right of its siblings: children run left to right) |
 | `delete_node` | `--path --node` | Deletes a node and its connections |
 | `connect` / `disconnect` | `--path --from --to [--from-port] [--to-port]` | Adds or removes an edge |
-| `set_field` | `--path --node --field (--value \| --variable)` | Writes a literal or links a Blackboard variable |
+| `set_field` | `--path --node --field (--value \| --variable) [--condition]` | Writes a literal or links a Blackboard variable, on the node or one of its conditions |
+| `add_condition` / `remove_condition` | `--path --node --type` / `--path --node --condition` | Conditions of Conditional Guard, Branch, Abort/Restart and Repeat While nodes |
 | `add_variable` / `remove_variable` | `--path --name --type [--value]` / `--path --variable` | Blackboard variables |
 
 ### Safety

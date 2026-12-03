@@ -45,6 +45,9 @@ namespace Sharkadius.BehaviorBridge
         [CliGroupCommand(Group, "Eklenebilecek node tipleri (custom node'lar dahil) ve alanları.", Effect = CommandEffect.ReadOnly)]
         static ExitCode ListNodeTypes(CommandContext cmd) => Run(cmd, GraphOps.ListNodeTypes);
 
+        [CliGroupCommand(Group, "Koşullu node'lara eklenebilecek koşul tipleri (custom koşullar dahil) ve alanları.", Effect = CommandEffect.ReadOnly)]
+        static ExitCode ListConditionTypes(CommandContext cmd) => Run(cmd, GraphOps.ListConditionTypes);
+
         [CliGroupCommand(Group, "Yeni Behavior graph asset'i (Start node + Blackboard ile).", Effect = CommandEffect.Additive)]
         static ExitCode CreateGraph(CommandContext cmd, [CliArg("path", "Yeni asset yolu, ör. Assets/AI/Enemy.asset")] string path) =>
             Run(cmd, () => GraphOps.CreateGraph(path));
@@ -100,7 +103,22 @@ namespace Sharkadius.BehaviorBridge
             [CliArg("node", "Node id")] string node,
             [CliArg("field", "Alan adı (read_graph / list_node_types'taki)")] string field,
             [CliArg("value", "Sabit değer; vektörler \"x,y[,z]\", nesneler asset yolu")] string value = null,
-            [CliArg("variable", "Bağlanacak Blackboard değişkeninin id'si")] string variable = null) =>
-            Run(cmd, () => GraphOps.SetField(path, node, field, value, variable));
+            [CliArg("variable", "Bağlanacak Blackboard değişkeninin id'si")] string variable = null,
+            [CliArg("condition", "Verilirse node'un bu sıradaki koşulunun alanı yazılır (0'dan sayılır)")] int condition = -1) =>
+            Run(cmd, () => GraphOps.SetField(path, node, field, value, variable, condition < 0 ? null : condition));
+
+        [CliGroupCommand(Group, "Koşullu node'a (Conditional Guard, Conditional Branch, Abort/Restart...) koşul ekle; alanlarını set_field --condition ile yaz.", Effect = CommandEffect.Additive)]
+        static ExitCode AddCondition(CommandContext cmd,
+            [CliArg("path", "Graph asset yolu")] string path,
+            [CliArg("node", "Koşullu node'un id'si")] string node,
+            [CliArg("type", "Koşul tipi: list_condition_types'taki ad ya da tam tip adı")] string type) =>
+            Run(cmd, () => GraphOps.AddCondition(path, node, type));
+
+        [CliGroupCommand(Group, "Koşullu node'dan bir koşulu sil.", Effect = CommandEffect.Destructive)]
+        static ExitCode RemoveCondition(CommandContext cmd,
+            [CliArg("path", "Graph asset yolu")] string path,
+            [CliArg("node", "Koşullu node'un id'si")] string node,
+            [CliArg("condition", "Silinecek koşulun sırası (0'dan sayılır)")] int condition) =>
+            Run(cmd, () => GraphOps.RemoveCondition(path, node, condition));
     }
 }

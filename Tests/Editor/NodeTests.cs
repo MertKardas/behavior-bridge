@@ -32,6 +32,32 @@ namespace Sharkadius.BehaviorBridge.Tests
             Assert.IsTrue(Links(Node(m_StartId), Node(added.id)));
         }
 
+        // Behavior orders a parent's children by x when it builds the runtime graph.
+        [Test]
+        public void AddNode_Siblings_GoLeftToRightInInsertionOrder()
+        {
+            var seq = GraphOps.AddNode(m_Path, "Sequence", m_StartId);
+
+            var a = GraphOps.AddNode(m_Path, Wait, seq.id);
+            var b = GraphOps.AddNode(m_Path, Wait, seq.id);
+            var c = GraphOps.AddNode(m_Path, Wait, seq.id);
+
+            Assert.Less(a.x, b.x);
+            Assert.Less(b.x, c.x);
+        }
+
+        [Test]
+        public void Connect_NewChild_GoesRightOfSiblings()
+        {
+            var seq = GraphOps.AddNode(m_Path, "Sequence", m_StartId);
+            var first = GraphOps.AddNode(m_Path, Wait, seq.id);
+            var floating = GraphOps.AddNode(m_Path, Wait);
+
+            GraphOps.Connect(m_Path, seq.id, floating.id);
+
+            Assert.Less(first.x, Node(floating.id).x);
+        }
+
         [Test]
         public void AddNode_ByFullTypeName_Works()
         {

@@ -27,7 +27,16 @@ namespace Sharkadius.BehaviorBridge
                 name = graph.name,
                 nodes = graph.Nodes.Select(ToDto).ToList(),
                 variables = ToDtos(graph.Blackboard),
+                runtimeGraph = RuntimeGraphRef(path),
             };
+        }
+
+        static ObjectRefDto RuntimeGraphRef(string path)
+        {
+            var runtime = AssetDatabase.LoadAllAssetsAtPath(path).OfType<BehaviorGraph>().FirstOrDefault();
+            return runtime != null && AssetDatabase.TryGetGUIDAndLocalFileIdentifier(runtime, out var guid, out long fileId)
+                ? new ObjectRefDto { guid = guid, fileId = fileId }
+                : null;
         }
 
         public static List<VariableDto> ReadBlackboard(string path) => ToDtos(Load(path).Blackboard);
@@ -52,19 +61,21 @@ namespace Sharkadius.BehaviorBridge
             {
                 dto.type = behaviorNode.NodeType.Type?.FullName;
                 dto.name = NodeRegistry.GetInfoFromTypeID(behaviorNode.NodeTypeID)?.Name ?? dto.type;
-                dto.fields = behaviorNode.Fields.Select(f => new FieldDto
-                {
-                    name = f.FieldName,
-                    type = UnwrapType(f.Type.Type)?.FullName,
-                    value = f.LinkedVariable == null ? Format(f.LocalValue?.ObjectValue) : null,
-                    variableId = f.LinkedVariable?.ID.ToString(),
-                }).ToList();
+                dto.fields = behaviorNode.Fields.Select(ToDto).ToList();
             }
             else
             {
                 dto.type = node.GetType().FullName;
                 dto.name = node.GetType().Name;
             }
+
+            if (node is IConditionalNodeModel conditional)
+                dto.conditions = conditional.ConditionModels.Select(c => new ConditionDto
+                {
+                    name = NodeRegistry.GetConditionInfoFromTypeID(c.ConditionTypeID)?.Name,
+                    type = c.ConditionType.Type?.FullName,
+                    fields = c.Fields.Select(ToDto).ToList(),
+                }).ToList();
 
             dto.ports = node.AllPortModels.Select(p => new PortDto
             {
@@ -74,6 +85,14 @@ namespace Sharkadius.BehaviorBridge
             }).ToList();
             return dto;
         }
+
+        static FieldDto ToDto(BehaviorGraphNodeModel.FieldModel f) => new()
+        {
+            name = f.FieldName,
+            type = UnwrapType(f.Type.Type)?.FullName,
+            value = f.LinkedVariable == null ? Format(f.LocalValue?.ObjectValue) : null,
+            variableId = f.LinkedVariable?.ID.ToString(),
+        };
 
         static List<VariableDto> ToDtos(BlackboardAsset blackboard) =>
             blackboard == null

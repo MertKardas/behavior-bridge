@@ -11,6 +11,7 @@ namespace Sharkadius.BehaviorBridge
     public static partial class GraphOps
     {
         const float k_RowHeight = 150f;
+        const float k_ColumnWidth = 300f;
 
         /// <summary>Adds a node by display name or full type name; with parentId, hangs it under the parent's output port.</summary>
         public static NodeDto AddNode(string path, string type, string parentId = null)
@@ -31,7 +32,7 @@ namespace Sharkadius.BehaviorBridge
                 g =>
                 {
                     var position = parent != null
-                        ? parent.Position + new Vector2(0, k_RowHeight)
+                        ? new Vector2(RightOfChildren(parentPort), parent.Position.y + k_RowHeight)
                         : new Vector2(g.Nodes.Min(n => n.Position.x), g.Nodes.Max(n => n.Position.y) + k_RowHeight);
                     var node = g.CreateNode(info.ModelType.Type, position, parentPort, new object[] { info })
                         ?? throw new BridgeException($"Node oluşturulamadı: {info.Type.FullName}");
@@ -64,8 +65,20 @@ namespace Sharkadius.BehaviorBridge
                     if (Reaches(to.NodeModel, from.NodeModel))
                         throw new BridgeException($"{toId} zaten {fromId}'nin atası; bu bağlantı döngü oluşturur.");
                 },
-                g => g.ConnectEdge(from, to));
+                g =>
+                {
+                    if (from.Connections.Count > 0 && to.NodeModel.Position.x < RightOfChildren(from))
+                        to.NodeModel.Position = new Vector2(RightOfChildren(from), to.NodeModel.Position.y);
+                    g.ConnectEdge(from, to);
+                });
         }
+
+        // Behavior orders a port's children by x when it builds the runtime graph (GraphAssetProcessor.GetSortedConnections,
+        // an unstable sort), so a new child goes right of its siblings: insertion order is execution order.
+        static float RightOfChildren(PortModel port) =>
+            port.Connections.Count == 0
+                ? port.NodeModel.Position.x
+                : port.Connections.Max(c => c.NodeModel.Position.x) + k_ColumnWidth;
 
         public static void Disconnect(string path, string fromId, string toId,
             string fromPort = PortModel.k_OutputPortName, string toPort = PortModel.k_InputPortName)
@@ -80,15 +93,21 @@ namespace Sharkadius.BehaviorBridge
                 g => g.DeleteEdge(from, to));
         }
 
-        internal static NodeInfo ResolveNodeType(string type)
+        internal static NodeInfo ResolveNodeType(string type) =>
+            ResolveType(NodeRegistry.NodeInfos.Where(i => i.Type != null), i => i.Name, i => i.Type, type, "node", "list_node_types");
+
+        /// <summary>Finds a type by display name (case-insensitive) or full type name; a shared display name is ambiguous.</summary>
+        static T ResolveType<T>(IEnumerable<T> infos, Func<T, string> name, Func<T, Type> typeOf, string type, string kind, string listCommand)
         {
-            var infos = NodeRegistry.NodeInfos.Where(i => i.Type != null).ToList();
-            var byName = infos.Where(i => string.Equals(i.Name, type, StringComparison.OrdinalIgnoreCase)).ToList();
+            var all = infos.ToList();
+            var byName = all.Where(i => string.Equals(name(i), type, StringComparison.OrdinalIgnoreCase)).ToList();
             if (byName.Count > 1)
-                throw new BridgeException($"Belirsiz node tipi '{type}': {string.Join(", ", byName.Select(i => i.Type.FullName))}; tam tip adını kullan.");
-            return byName.SingleOrDefault()
-                ?? infos.FirstOrDefault(i => i.Type.FullName == type)
-                ?? throw new BridgeException($"Bilinmeyen node tipi '{type}'. Geçerli adlar için: unity command behavior list_node_types");
+                throw new BridgeException($"Belirsiz {kind} tipi '{type}': {string.Join(", ", byName.Select(i => typeOf(i).FullName))}; tam tip adını kullan.");
+            if (byName.Count == 1) return byName[0];
+            var byType = all.FirstOrDefault(i => typeOf(i).FullName == type);
+            return byType != null
+                ? byType
+                : throw new BridgeException($"Bilinmeyen {kind} tipi '{type}'. Geçerli adlar için: unity command behavior {listCommand}");
         }
 
         internal static NodeModel FindNode(GraphAsset graph, string nodeId) =>

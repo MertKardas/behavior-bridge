@@ -1,5 +1,7 @@
 using System.Linq;
 using NUnit.Framework;
+using Unity.Behavior;
+using UnityEditor;
 
 namespace Sharkadius.BehaviorBridge.Tests
 {
@@ -40,6 +42,21 @@ namespace Sharkadius.BehaviorBridge.Tests
 
             Assert.AreEqual("Unity.Behavior.WaitAction", wait.type);
             Assert.IsTrue(wait.fields.Any(f => f.name == "SecondsToWait" && f.type == "System.Single"));
+        }
+
+        [Test]
+        public void ListNodeTypes_HidesTestFixtures()
+        {
+            Assert.IsFalse(GraphOps.ListNodeTypes().Any(t => t.category == "Tests"));
+        }
+
+        [Test]
+        public void ReadGraph_RuntimeGraph_ResolvesToBehaviorGraphSubAsset()
+        {
+            var runtime = GraphOps.ReadGraph(m_Path).runtimeGraph;
+
+            Assert.IsTrue(GlobalObjectId.TryParse($"GlobalObjectId_V1-3-{runtime.guid}-{runtime.fileId}-0", out var id));
+            Assert.IsInstanceOf<BehaviorGraph>(GlobalObjectId.GlobalObjectIdentifierToObjectSlow(id));
         }
 
         [Test]
