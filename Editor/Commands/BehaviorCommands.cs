@@ -48,5 +48,36 @@ namespace Sharkadius.BehaviorBridge
         [CliGroupCommand(Group, "Yeni Behavior graph asset'i (Start node + Blackboard ile).", Effect = CommandEffect.Additive)]
         static ExitCode CreateGraph(CommandContext cmd, [CliArg("path", "Yeni asset yolu, ör. Assets/AI/Enemy.asset")] string path) =>
             Run(cmd, () => GraphOps.CreateGraph(path));
+
+        [CliGroupCommand(Group, "Node ekle (görünen ad ya da tam tip adı); --parent verilirse onun çıkış portuna bağlanır.", Effect = CommandEffect.Additive)]
+        static ExitCode AddNode(CommandContext cmd,
+            [CliArg("path", "Graph asset yolu")] string path,
+            [CliArg("type", "Node tipi: list_node_types'taki ad ya da tam tip adı")] string type,
+            [CliArg("parent", "Altına bağlanacak node'un id'si")] string parent = null) =>
+            Run(cmd, () => GraphOps.AddNode(path, type, parent));
+
+        [CliGroupCommand(Group, "Node'u ve bağlantılarını sil (Start silinemez).", Effect = CommandEffect.Destructive)]
+        static ExitCode DeleteNode(CommandContext cmd,
+            [CliArg("path", "Graph asset yolu")] string path,
+            [CliArg("node", "Silinecek node'un id'si")] string node) =>
+            Run(cmd, () => { GraphOps.DeleteNode(path, node); return GraphOps.ReadGraph(path); });
+
+        [CliGroupCommand(Group, "İki node'u bağla: from'un çıkış portu -> to'nun giriş portu.", Effect = CommandEffect.Idempotent)]
+        static ExitCode Connect(CommandContext cmd,
+            [CliArg("path", "Graph asset yolu")] string path,
+            [CliArg("from", "Kaynak node id")] string from,
+            [CliArg("to", "Hedef node id")] string to,
+            [CliArg("from-port", "Kaynak çıkış portu")] string fromPort = "OutputPort",
+            [CliArg("to-port", "Hedef giriş portu")] string toPort = "InputPort") =>
+            Run(cmd, () => { GraphOps.Connect(path, from, to, fromPort, toPort); return GraphOps.ReadGraph(path); });
+
+        [CliGroupCommand(Group, "İki node arasındaki bağlantıyı kaldır.", Effect = CommandEffect.Destructive)]
+        static ExitCode Disconnect(CommandContext cmd,
+            [CliArg("path", "Graph asset yolu")] string path,
+            [CliArg("from", "Kaynak node id")] string from,
+            [CliArg("to", "Hedef node id")] string to,
+            [CliArg("from-port", "Kaynak çıkış portu")] string fromPort = "OutputPort",
+            [CliArg("to-port", "Hedef giriş portu")] string toPort = "InputPort") =>
+            Run(cmd, () => { GraphOps.Disconnect(path, from, to, fromPort, toPort); return GraphOps.ReadGraph(path); });
     }
 }
