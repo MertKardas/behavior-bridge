@@ -1,0 +1,48 @@
+using System;
+using System.Linq;
+using Unity.Behavior;
+using Unity.Behavior.GraphFramework;
+using NodeRegistry = Unity.Behavior.NodeRegistry;
+
+namespace Sharkadius.BehaviorBridge
+{
+    public static partial class GraphOps
+    {
+        /// <summary>Sets a node field to a literal (value) or links it to a Blackboard variable (variableId). Exactly one of them.</summary>
+        public static NodeDto SetField(string path, string nodeId, string field, string value = null, string variableId = null)
+        {
+            BehaviorGraphNodeModel node = null;
+            Type fieldType = null;
+            object parsed = null;
+            VariableModel variable = null;
+
+            Write(path, $"Set field {field}",
+                g =>
+                {
+                    if ((value == null) == (variableId == null))
+                        throw new BridgeException("--value ya da --variable'dan tam olarak biri verilmeli.");
+                    node = FindNode(g, nodeId) as BehaviorGraphNodeModel
+                        ?? throw new BridgeException($"Node {nodeId} alan taşımıyor.");
+                    var fields = NodeRegistry.GetInfoFromTypeID(node.NodeTypeID)?.Variables ?? new();
+                    var info = fields.FirstOrDefault(v => v.Name == field)
+                        ?? throw new BridgeException($"Alan bulunamadı: {field}. Alanlar: {string.Join(", ", fields.Select(v => v.Name))}");
+                    fieldType = UnwrapType(info.Type.Type);
+                    if (value != null)
+                    {
+                        parsed = ParseValue(fieldType, value);
+                        return;
+                    }
+                    variable = FindVariable(g, variableId);
+                    if (!fieldType.IsAssignableFrom(variable.Type))
+                        throw new BridgeException($"Değişken {variable.Name} ({variable.Type.Name}) {field} alanına ({fieldType.Name}) bağlanamaz.");
+                },
+                g =>
+                {
+                    node.SetField(field, variable, fieldType); // null variable unlinks before a literal is written
+                    if (variable == null) node.SetField<object>(field, parsed);
+                });
+
+            return ToDto(FindNode(Load(path), nodeId));
+        }
+    }
+}

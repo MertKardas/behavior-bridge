@@ -93,5 +93,14 @@ namespace Sharkadius.BehaviorBridge
             [CliArg("path", "Graph asset yolu")] string path,
             [CliArg("variable", "Değişkenin id'si")] string variable) =>
             Run(cmd, () => { GraphOps.RemoveVariable(path, variable); return GraphOps.ReadBlackboard(path); });
+
+        [CliGroupCommand(Group, "Node alanına sabit değer yaz (--value) ya da Blackboard değişkeni bağla (--variable).", Effect = CommandEffect.Idempotent)]
+        static ExitCode SetField(CommandContext cmd,
+            [CliArg("path", "Graph asset yolu")] string path,
+            [CliArg("node", "Node id")] string node,
+            [CliArg("field", "Alan adı (read_graph / list_node_types'taki)")] string field,
+            [CliArg("value", "Sabit değer; vektörler \"x,y[,z]\", nesneler asset yolu")] string value = null,
+            [CliArg("variable", "Bağlanacak Blackboard değişkeninin id'si")] string variable = null) =>
+            Run(cmd, () => GraphOps.SetField(path, node, field, value, variable));
     }
 }
