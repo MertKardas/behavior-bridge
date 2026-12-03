@@ -26,8 +26,23 @@ namespace Sharkadius.BehaviorBridge
                 throw new BridgeException("Graph'ta kaydedilmemiş değişiklik var; önce Behavior penceresinde kaydet ya da geri al.");
 
             validate?.Invoke(graph);
+
+            // One undo group per write: without it consecutive writes collapse into one Ctrl+Z.
+            // MarkUndo's own label is kept, Behavior's undo handler parses it to rebuild and save.
+            Undo.IncrementCurrentGroup();
+            var group = Undo.GetCurrentGroup();
             graph.MarkUndo(undoLabel);
-            mutate(graph);
+            try
+            {
+                mutate(graph);
+            }
+            catch
+            {
+                Undo.RevertAllDownToGroup(group);
+                graph.HasOutstandingChanges = false;
+                throw;
+            }
+            Undo.CollapseUndoOperations(group);
             graph.RebuildAndSave();
         }
     }

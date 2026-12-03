@@ -13,7 +13,8 @@ Never edit graph `.asset` YAML by hand: it holds serialized references, port bac
 1. `unity status` must show the project's Editor as `ready`. If not: `unity open <project> --until-ready`.
 2. `unity command behavior status` - prints the tested and installed Behavior versions. A `warning` means the installed
    `com.unity.behavior` differs from the tested one: tell the user, then continue carefully.
-3. Writes are refused in Play Mode and when the graph has unsaved edits in the Behavior window - ask the user to save there first.
+3. Do not put behavior write commands in a transactional `job batch`: each write saves the asset at once, so a batch rollback cannot undo it on disk. Run them one by one.
+4. Writes are refused in Play Mode and when the graph has unsaved edits in the Behavior window - ask the user to save there first.
 
 ## Workflow
 

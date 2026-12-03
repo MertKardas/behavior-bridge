@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 
 namespace Sharkadius.BehaviorBridge.Tests
@@ -48,6 +49,36 @@ namespace Sharkadius.BehaviorBridge.Tests
 
             Assert.IsTrue(mutated);
             Assert.IsFalse(TestGraphs.Load(m_Path).HasOutstandingChanges);
+        }
+
+        [Test]
+        public void Write_MutateThrows_RevertsAndUnlocks()
+        {
+            var before = TestGraphs.Load(m_Path).Nodes[0].Position;
+
+            Assert.Throws<System.InvalidOperationException>(() => GraphOps.Write(m_Path, "test", null, g =>
+            {
+                g.Nodes[0].Position += UnityEngine.Vector2.right * 50;
+                throw new System.InvalidOperationException("custom node ctor failed");
+            }));
+
+            var graph = TestGraphs.Load(m_Path);
+            Assert.AreEqual(before, graph.Nodes[0].Position);
+            Assert.IsFalse(graph.HasOutstandingChanges);
+            Assert.DoesNotThrow(() => GraphOps.Write(m_Path, "next", null, _ => { }));
+        }
+
+        [Test]
+        public void Write_TwoWrites_OneUndoRevertsOnlyTheLast()
+        {
+            var first = GraphOps.AddNode(m_Path, "Sequence");
+            var second = GraphOps.AddNode(m_Path, "Sequence");
+
+            UnityEditor.Undo.PerformUndo();
+
+            var ids = TestGraphs.Load(m_Path).Nodes.Select(n => n.ID.ToString()).ToList();
+            CollectionAssert.Contains(ids, first.id);
+            CollectionAssert.DoesNotContain(ids, second.id);
         }
 
         [Test]

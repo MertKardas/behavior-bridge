@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Unity.Behavior;
 using Unity.Behavior.GraphFramework;
@@ -57,7 +58,12 @@ namespace Sharkadius.BehaviorBridge
         {
             PortModel from = null, to = null;
             Write(path, "Connect nodes",
-                g => (from, to) = FindEdgePorts(g, fromId, toId, fromPort, toPort),
+                g =>
+                {
+                    (from, to) = FindEdgePorts(g, fromId, toId, fromPort, toPort);
+                    if (Reaches(to.NodeModel, from.NodeModel))
+                        throw new BridgeException($"{toId} zaten {fromId}'nin atası; bu bağlantı döngü oluşturur.");
+                },
                 g => g.ConnectEdge(from, to));
         }
 
@@ -95,10 +101,27 @@ namespace Sharkadius.BehaviorBridge
                 $"Node {node.ID} üzerinde '{portName}' adlı {(input ? "giriş" : "çıkış")} portu yok. Portlar: " +
                 string.Join(", ", node.AllPortModels.Select(p => $"{p.Name} ({(p.IsInputPort ? "giriş" : "çıkış")})")));
 
+        static bool Reaches(NodeModel start, NodeModel target)
+        {
+            var seen = new HashSet<NodeModel>();
+            var stack = new Stack<NodeModel>(new[] { start });
+            while (stack.Count > 0)
+            {
+                var node = stack.Pop();
+                if (node == target) return true;
+                if (!seen.Add(node)) continue;
+                foreach (var next in node.NextNodeModels) stack.Push(next);
+            }
+            return false;
+        }
+
         static (PortModel from, PortModel to) FindEdgePorts(GraphAsset g, string fromId, string toId, string fromPort, string toPort)
         {
             if (fromId == toId) throw new BridgeException("Bir node kendisine bağlanamaz.");
-            return (FindPort(FindNode(g, fromId), fromPort, input: false), FindPort(FindNode(g, toId), toPort, input: true));
+            var from = FindPort(FindNode(g, fromId), fromPort, input: false);
+            var to = FindPort(FindNode(g, toId), toPort, input: true);
+            if (from.IsFloating || to.IsFloating) throw new BridgeException("Floating port'lara doğrudan bağlanılamaz.");
+            return (from, to);
         }
     }
 }

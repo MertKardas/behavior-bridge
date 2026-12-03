@@ -64,6 +64,13 @@ namespace Sharkadius.BehaviorBridge.Tests
         }
 
         [Test]
+        public void SetField_CommaDecimal_Throws()
+        {
+            Assert.Throws<BridgeException>(() => GraphOps.SetField(m_Path, m_WaitId, Field, value: "2,5"));
+            Assert.AreNotEqual("25", ReadField().value);
+        }
+
+        [Test]
         public void SetField_WrongVariableType_Throws()
         {
             var flag = GraphOps.AddVariable(m_Path, "Flag", "bool");

@@ -5,6 +5,7 @@ using System.Linq;
 using Unity.Behavior;
 using Unity.Behavior.GraphFramework;
 using UnityEditor;
+using UnityEngine;
 using NodeRegistry = Unity.Behavior.NodeRegistry;
 
 namespace Sharkadius.BehaviorBridge
@@ -91,11 +92,17 @@ namespace Sharkadius.BehaviorBridge
                 ? type.GetGenericArguments()[0]
                 : type;
 
+        static string Join(params float[] components) =>
+            string.Join(",", components.Select(c => c.ToString("R", CultureInfo.InvariantCulture)));
+
         internal static string Format(object value) => value switch
         {
             null => null,
             UnityEngine.Object o when o == null => null,
             UnityEngine.Object o => AssetDatabase.GetAssetPath(o) is { Length: > 0 } assetPath ? assetPath : o.name,
+            Vector2 v => Join(v.x, v.y),
+            Vector3 v => Join(v.x, v.y, v.z),
+            float f => f.ToString("R", CultureInfo.InvariantCulture),
             IFormattable f => f.ToString(null, CultureInfo.InvariantCulture),
             _ => value.ToString(),
         };

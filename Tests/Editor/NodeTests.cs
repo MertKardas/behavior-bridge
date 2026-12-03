@@ -83,6 +83,18 @@ namespace Sharkadius.BehaviorBridge.Tests
         }
 
         [Test]
+        public void Connect_CreatingCycle_Throws()
+        {
+            var a = GraphOps.AddNode(m_Path, "Sequence", m_StartId);
+            var b = GraphOps.AddNode(m_Path, "Sequence", a.id);
+
+            var e = Assert.Throws<BridgeException>(() => GraphOps.Connect(m_Path, b.id, a.id));
+
+            StringAssert.Contains("döngü", e.Message);
+            Assert.IsFalse(Links(Node(b.id), Node(a.id)));
+        }
+
+        [Test]
         public void Connect_UnknownTarget_LeavesGraphUnchanged()
         {
             var before = File.ReadAllBytes(m_Path);

@@ -2,6 +2,7 @@ using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using Unity.Behavior;
+using NodeRegistry = Unity.Behavior.NodeRegistry;
 
 namespace Sharkadius.BehaviorBridge.Tests
 {
@@ -27,8 +28,16 @@ namespace Sharkadius.BehaviorBridge.Tests
         [Test]
         public void AddVariable_Vector3AndEnum_Parse()
         {
-            Assert.AreEqual("(1.00, 2.00, 3.50)", GraphOps.AddVariable(m_Path, "Target", "Vector3", "1,2,3.5").value);
+            Assert.AreEqual("1,2,3.5", GraphOps.AddVariable(m_Path, "Target", "Vector3", "1,2,3.5").value);
             Assert.AreEqual("Running", GraphOps.AddVariable(m_Path, "State", "Unity.Behavior.Node+Status", "running").value);
+        }
+
+        [Test]
+        public void AddVariable_Vector_ReadValueRoundTrips()
+        {
+            var read = GraphOps.AddVariable(m_Path, "Precise", "Vector2", "0.125,-3").value;
+            Assert.AreEqual("0.125,-3", read);
+            Assert.AreEqual(read, GraphOps.AddVariable(m_Path, "Copy", "Vector2", read).value);
         }
 
         [Test]
@@ -67,6 +76,27 @@ namespace Sharkadius.BehaviorBridge.Tests
         {
             var self = GraphOps.ReadBlackboard(m_Path).Single(v => v.id == BehaviorGraph.k_GraphSelfOwnerID.ToString());
             Assert.Throws<BridgeException>(() => GraphOps.RemoveVariable(m_Path, self.id));
+        }
+
+        [Test]
+        public void RemoveVariable_LinkedInCondition_Throws()
+        {
+            var variable = GraphOps.AddVariable(m_Path, "Alert", "bool", "true");
+            var info = NodeRegistry.NodeInfos.First(i => typeof(IConditionalNodeModel).IsAssignableFrom(i.ModelType.Type));
+            var guard = GraphOps.AddNode(m_Path, info.Type.FullName);
+            var graph = TestGraphs.Load(m_Path);
+            var node = (IConditionalNodeModel)graph.Nodes.Single(n => n.ID.ToString() == guard.id);
+            var condition = new ConditionModel();
+            condition.m_FieldValues.Add(new BehaviorGraphNodeModel.FieldModel
+            {
+                FieldName = "Value",
+                LinkedVariable = graph.Blackboard.Variables.Single(v => v.ID.ToString() == variable.id),
+            });
+            node.ConditionModels.Add(condition);
+
+            var e = Assert.Throws<BridgeException>(() => GraphOps.RemoveVariable(m_Path, variable.id));
+
+            StringAssert.Contains(guard.id, e.Message);
         }
 
         [Test]

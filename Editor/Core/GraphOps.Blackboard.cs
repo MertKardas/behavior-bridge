@@ -58,9 +58,9 @@ namespace Sharkadius.BehaviorBridge
                     variable = FindVariable(g, variableId);
                     if (variable.ID == BehaviorGraph.k_GraphSelfOwnerID)
                         throw new BridgeException($"Graph sahibi değişkeni ({variable.Name}) silinemez.");
-                    // shortcut: checks node fields only, not condition models inside conditional nodes.
                     var users = g.Nodes.OfType<BehaviorGraphNodeModel>()
-                        .Where(n => n.Fields.Any(f => f.LinkedVariable?.ID == variable.ID))
+                        .Where(n => n.Fields.Any(f => f.LinkedVariable?.ID == variable.ID)
+                            || n is IConditionalNodeModel c && c.ConditionModels.Any(m => m.Fields.Any(f => f.LinkedVariable?.ID == variable.ID)))
                         .Select(n => n.ID.ToString())
                         .ToList();
                     if (users.Count > 0)
@@ -97,7 +97,7 @@ namespace Sharkadius.BehaviorBridge
                 if (t.IsEnum) return Enum.Parse(t, s, ignoreCase: true);
                 if (t == typeof(Vector2) || t == typeof(Vector3))
                 {
-                    var parts = s.Split(',').Select(p => float.Parse(p.Trim(), CultureInfo.InvariantCulture)).ToArray();
+                    var parts = s.Split(',').Select(p => float.Parse(p.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture)).ToArray();
                     if (t == typeof(Vector2) && parts.Length == 2) return new Vector2(parts[0], parts[1]);
                     if (t == typeof(Vector3) && parts.Length == 3) return new Vector3(parts[0], parts[1], parts[2]);
                     throw new FormatException();
@@ -109,6 +109,8 @@ namespace Sharkadius.BehaviorBridge
                         : AssetDatabase.LoadAssetAtPath(s, t);
                     return asset != null ? asset : throw new FormatException();
                 }
+                if (t == typeof(float)) return float.Parse(s, NumberStyles.Float, CultureInfo.InvariantCulture);
+                if (t == typeof(double)) return double.Parse(s, NumberStyles.Float, CultureInfo.InvariantCulture);
                 if (t.IsPrimitive) return Convert.ChangeType(s, t, CultureInfo.InvariantCulture);
             }
             catch (Exception e) when (e is FormatException or InvalidCastException or OverflowException or ArgumentException)
