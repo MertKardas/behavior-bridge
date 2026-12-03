@@ -44,5 +44,9 @@ namespace Sharkadius.BehaviorBridge
 
         [CliGroupCommand(Group, "Eklenebilecek node tipleri (custom node'lar dahil) ve alanları.", Effect = CommandEffect.ReadOnly)]
         static ExitCode ListNodeTypes(CommandContext cmd) => Run(cmd, GraphOps.ListNodeTypes);
+
+        [CliGroupCommand(Group, "Yeni Behavior graph asset'i (Start node + Blackboard ile).", Effect = CommandEffect.Additive)]
+        static ExitCode CreateGraph(CommandContext cmd, [CliArg("path", "Yeni asset yolu, ör. Assets/AI/Enemy.asset")] string path) =>
+            Run(cmd, () => GraphOps.CreateGraph(path));
     }
 }

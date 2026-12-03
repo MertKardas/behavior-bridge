@@ -1,6 +1,5 @@
 using Unity.Behavior;
 using UnityEditor;
-using UnityEngine;
 
 namespace Sharkadius.BehaviorBridge.Tests
 {
@@ -13,10 +12,7 @@ namespace Sharkadius.BehaviorBridge.Tests
         {
             if (!AssetDatabase.IsValidFolder(Folder)) AssetDatabase.CreateFolder("Assets", "BehaviorBridgeTests_Temp");
             var path = $"{Folder}/{name}.asset";
-            var graph = ScriptableObject.CreateInstance<BehaviorAuthoringGraph>();
-            AssetDatabase.CreateAsset(graph, path);
-            graph.ValidateAsset();
-            graph.RebuildAndSave();
+            GraphOps.CreateGraph(path);
             return path;
         }
 
