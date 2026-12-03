@@ -1,0 +1,10 @@
+{
+  "name": "mert-behavior-bridge",
+  "version": "0.1.0",
+  "description": "Read and edit Unity Behavior graphs in a running Unity Editor through the Behavior Bridge package (unity command behavior ...).",
+  "author": { "name": "Mert Kardas", "url": "https://github.com/MertKardas" },
+  "repository": "https://github.com/MertKardas/behavior-bridge",
+  "license": "MIT",
+  "keywords": ["unity", "unity-behavior", "behavior-graph", "game-ai"],
+  "skills": ["./Skills~/behavior-bridge"]
+}
