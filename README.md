@@ -61,7 +61,7 @@ All run against the open Editor: `unity command behavior <command> [--flags]`. A
 
 ## Development
 
-The repository root is the package root. Developer docs live in `Docs~/` and the Claude Code skill in `Skills~/`, folders Unity does not import.
+The repository root is the package root. The Claude Code skill lives in `Skills~/`, a folder Unity does not import.
 
 - `Editor/Core` compiles into `Unity.Behavior.Authoring` through an assembly reference (`.asmref`), which gives it Behavior's internal API.
 - `Editor/Commands` (`Sharkadius.BehaviorBridge.Editor`) holds the pipeline commands.
